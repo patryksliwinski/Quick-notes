@@ -1,5 +1,5 @@
-# 2026-12-18 — Inbound share: never show raw URIs as note content (issue #94)
+# 2026-12-18 — Inbound share: text-only, EXTRA_TEXT only (issue #94)
 
-- **Context:** Issue #94 — static review found that `sharedTextFromIntent` returned raw `content://` and `file://` URI strings as note text when users shared files/images, producing confusing notes like `"content://media/picker/0/image/123"`. The manifest also only accepted `text/plain`, blocking other text MIME types.
-- **Lesson:** When extracting share data into a note, never put raw URIs in user-visible content. For `file://` URIs, extract the filename; for `content://` URIs, show a friendly `"Shared: <last-path-segment>"` message. Keep the extraction pure (string manipulation on `Uri.lastPathSegment`) so it remains unit-testable without a ContentResolver. Expand the manifest MIME type from `text/plain` to `text/*` for broader compatibility.
-- **Rule now:** Share intent extraction (`ShareIntentText.kt`) must produce human-friendly representations, never raw URI strings. The `ACTION_SEND` intent filter accepts `text/*`, not just `text/plain`.
+- **Context:** Issue #94 — static review found that `sharedTextFromIntent` had an `EXTRA_STREAM` fallback that returned raw `content://` and `file://` URI strings as note text. Quick Notes is a text-only markdown notes app; sharing files/images does not fit its purpose.
+- **Lesson:** A text-only notes app should only accept `EXTRA_TEXT` from share intents. Remove the `EXTRA_STREAM` fallback entirely — showing raw URIs or friendly filenames for shared files is confusing in a text-only tool. The manifest accepts `text/*` so all text MIME types work, but non-text shares are simply not offered to the app.
+- **Rule now:** `ShareIntentText.kt` only extracts `EXTRA_TEXT`. No `EXTRA_STREAM` handling. The app is text-only by design.

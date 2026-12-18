@@ -1,7 +1,6 @@
 package com.patryksliwinski.quicknotes.data
 
 import android.content.Intent
-import android.net.Uri
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -13,11 +12,6 @@ class ShareIntentTextTest {
 
     private fun sendIntent(action: String? = Intent.ACTION_SEND, type: String? = "text/plain"): Intent {
         return Intent(action).apply { this.type = type }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun Intent.putStreamExtra(uri: Uri): Intent = apply {
-        putExtra(Intent.EXTRA_STREAM, uri)
     }
 
     @Test
@@ -48,34 +42,21 @@ class ShareIntentTextTest {
     }
 
     @Test
-    fun `falls back to friendly file name for EXTRA_STREAM file uri`() {
-        val intent = sendIntent().putStreamExtra(Uri.parse("file:///tmp/shared.txt"))
-        assertEquals("Shared file: shared.txt", sharedTextFromIntent(intent))
-    }
-
-    @Test
-    fun `falls back to friendly name for EXTRA_STREAM content uri`() {
-        val intent = sendIntent().putStreamExtra(Uri.parse("content://media/external/file/42"))
-        assertEquals("Shared: 42", sharedTextFromIntent(intent))
-    }
-
-    @Test
-    fun `returns null for unsupported EXTRA_STREAM scheme`() {
-        val intent = sendIntent().putStreamExtra(Uri.parse("https://example.com/x.txt"))
+    fun `returns null when only EXTRA_STREAM is present`() {
+        val intent = sendIntent().apply {
+            @Suppress("DEPRECATION")
+            putExtra(Intent.EXTRA_STREAM, android.net.Uri.parse("file:///tmp/shared.txt"))
+        }
         assertNull(sharedTextFromIntent(intent))
     }
 
     @Test
-    fun `returns null when EXTRA_STREAM uri has no last path segment`() {
-        val intent = sendIntent().putStreamExtra(Uri.parse("file://"))
-        assertNull(sharedTextFromIntent(intent))
-    }
-
-    @Test
-    fun `EXTRA_TEXT wins over EXTRA_STREAM`() {
+    fun `EXTRA_TEXT wins when both EXTRA_TEXT and EXTRA_STREAM present`() {
         val intent = sendIntent().apply {
             putExtra(Intent.EXTRA_TEXT, "text wins")
-        }.putStreamExtra(Uri.parse("file:///tmp/other.txt"))
+            @Suppress("DEPRECATION")
+            putExtra(Intent.EXTRA_STREAM, android.net.Uri.parse("file:///tmp/other.txt"))
+        }
         assertEquals("text wins", sharedTextFromIntent(intent))
     }
 }

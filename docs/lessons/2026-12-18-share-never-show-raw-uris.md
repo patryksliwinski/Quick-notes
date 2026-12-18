@@ -1,0 +1,5 @@
+# 2026-12-18 — Inbound share: never show raw URIs as note content (issue #94)
+
+- **Context:** Issue #94 — static review found that `sharedTextFromIntent` returned raw `content://` and `file://` URI strings as note text when users shared files/images, producing confusing notes like `"content://media/picker/0/image/123"`. The manifest also only accepted `text/plain`, blocking other text MIME types.
+- **Lesson:** When extracting share data into a note, never put raw URIs in user-visible content. For `file://` URIs, extract the filename; for `content://` URIs, show a friendly `"Shared: <last-path-segment>"` message. Keep the extraction pure (string manipulation on `Uri.lastPathSegment`) so it remains unit-testable without a ContentResolver. Expand the manifest MIME type from `text/plain` to `text/*` for broader compatibility.
+- **Rule now:** Share intent extraction (`ShareIntentText.kt`) must produce human-friendly representations, never raw URI strings. The `ACTION_SEND` intent filter accepts `text/*`, not just `text/plain`.

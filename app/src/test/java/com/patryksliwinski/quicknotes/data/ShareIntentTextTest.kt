@@ -48,20 +48,26 @@ class ShareIntentTextTest {
     }
 
     @Test
-    fun `falls back to EXTRA_STREAM file uri when EXTRA_TEXT missing`() {
+    fun `falls back to friendly file name for EXTRA_STREAM file uri`() {
         val intent = sendIntent().putStreamExtra(Uri.parse("file:///tmp/shared.txt"))
-        assertEquals("file:///tmp/shared.txt", sharedTextFromIntent(intent))
+        assertEquals("Shared file: shared.txt", sharedTextFromIntent(intent))
     }
 
     @Test
-    fun `falls back to EXTRA_STREAM content uri`() {
+    fun `falls back to friendly name for EXTRA_STREAM content uri`() {
         val intent = sendIntent().putStreamExtra(Uri.parse("content://media/external/file/42"))
-        assertEquals("content://media/external/file/42", sharedTextFromIntent(intent))
+        assertEquals("Shared: 42", sharedTextFromIntent(intent))
     }
 
     @Test
     fun `returns null for unsupported EXTRA_STREAM scheme`() {
         val intent = sendIntent().putStreamExtra(Uri.parse("https://example.com/x.txt"))
+        assertNull(sharedTextFromIntent(intent))
+    }
+
+    @Test
+    fun `returns null when EXTRA_STREAM uri has no last path segment`() {
+        val intent = sendIntent().putStreamExtra(Uri.parse("file://"))
         assertNull(sharedTextFromIntent(intent))
     }
 

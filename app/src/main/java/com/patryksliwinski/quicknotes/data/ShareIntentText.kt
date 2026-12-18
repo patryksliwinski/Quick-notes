@@ -8,6 +8,9 @@ fun sharedTextFromIntent(intent: Intent): String? {
     intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { return it }
     @Suppress("DEPRECATION")
     val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return null
-    if (stream.scheme != "file" && stream.scheme != "content") return null
-    return stream.toString()
+    return when (stream.scheme) {
+        "file" -> stream.lastPathSegment?.let { "Shared file: $it" }
+        "content" -> stream.lastPathSegment?.let { "Shared: $it" }
+        else -> null
+    }
 }

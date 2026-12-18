@@ -27,6 +27,7 @@ Self-improving log for this repo. High-signal only: a lesson goes here **only wh
 
 | Date | Lesson | File |
 |---|---|---|
+| `2026-12-18` | [Inbound share: text-only app accepts only `EXTRA_TEXT`, no `EXTRA_STREAM` fallback — raw URIs in notes are confusing (issue #94)](2026-12-18-share-never-show-raw-uris.md) |
 | `2026-10-30` | [Inbound quick capture (share/shortcut/duplicate) reuses optimistic create + debounced prefill; never pair prefill with an async read of the new empty file (issue #31)](2026-10-30-inbound-quick-capture-share-shortcut-duplicate.md) |
 
 ### Widgets & home screen
